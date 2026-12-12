@@ -4742,6 +4742,16 @@
 		)
 		(uuid "026e46ab-7983-48bf-80f5-9fbd4910be6a")
 	)
+	(text "M27C2001-80    VPP → +5V         NC (nepodstatné) /PGM → +5V (priamo) 512KB / 4 banky x 128KB"
+		(exclude_from_sim no)
+		(at 346.71 38.1 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+		)
+		(uuid "08e10351-dea1-46f4-99bc-fab57045b39e")
+	)
 	(text "KONFIGURÁCIA ČIPOV U1, U2 — DIP-32 W15.24mm (osadiť len jeden typ na pozíciu):"
 		(exclude_from_sim no)
 		(at 346.71 25.37 0)
@@ -4774,7 +4784,7 @@
 	)
 	(text "TC57H1000AD-85    VPP → +5V         NC (nepodstatné) /PGM → +5V (priamo) 256KB / 2 banky x 128KB"
 		(exclude_from_sim no)
-		(at 346.71 39.37 0)
+		(at 347.98 40.64 0)
 		(effects
 			(font
 				(size 1 1)
@@ -4792,7 +4802,7 @@
 		)
 		(uuid "12345678-abcd-4000-8000-0000000004e2")
 	)
-	(text "Pre TC57H1000: SW3 musí byť otvorený (VPP=+5V cez R3, alebo otvoriť JP1 prepínač). SW2 ignorovať (pin 30=NC). Aktívna banka: SW1."
+	(text "Pre M27C2001, TC57H1000: SW3 musí byť otvorený (VPP=+5V cez R3, alebo otvoriť JP1 prepínač). SW2 ignorovať (pin 30=NC). Aktívna banka: SW1."
 		(exclude_from_sim no)
 		(at 346.71 49.37 0)
 		(effects
