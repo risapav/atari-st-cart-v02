@@ -1,7 +1,8 @@
 # Functional Analysis — Atari ST ROM Cartridge v2
 
-**Project:** cart_v02 · Rev 1.1 · 2026-11-08 · risapav  
-**Analysis date:** 2026-11-21 (updated: TOS cartridge recognition, ROM image file formats)
+**Project:** cart_v02 · Rev 1.2 · 2026-11-26 · risapav  
+**Analysis date:** 2026-11-21 (updated: TOS cartridge recognition, ROM image file formats)  
+**Hardware verified:** 2026-12-12 — tested on real Atari ST (W29C040-90B, M27C2001-80XF1)
 
 ---
 

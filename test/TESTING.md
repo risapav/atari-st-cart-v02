@@ -1,9 +1,9 @@
 # Testovanie — Atari ST ROM Cartridge v2
 
-**Projekt:** cart_v02 · Rev 1.1  
+**Projekt:** cart_v02 · Rev 1.2  
 **Autor testov:** risapav  
-**Dátum:** 2026-11-21  
-**Stav:** PASS — 73/73 testov prešlo
+**Dátum:** 2026-11-21 (simulácia) · 2026-12-12 (reálny HW)  
+**Stav:** PASS — 73/73 simulačných testov + overené na fyzickom hardware
 
 ---
 
@@ -196,6 +196,38 @@ T08: Hraničné adresy                               8 /  8  PASS
 Výsledky: 73 prešlo, 0 zlyhalo
 VŠETKY TESTY PREŠLI ✓
 ```
+
+---
+
+---
+
+## Reálne HW testovanie
+
+**Dátum:** 2026-12-12  
+**DPS:** Rev 1.2 — vyrobená na JLCPCB, osadená manuálne  
+**Testované na:** Atari ST (fyzický počítač)
+
+Osadená DPS Rev 1.2 bola úspešne otestovaná na skutočnom počítači Atari ST.  
+Kartridž bol vložený do cartridge portu a ROM obsah správne načítaný a spustený.
+
+### Testované čipy
+
+| Čip | Typ | Kapacita | Banky | Výsledok |
+|---|---|---|---|---|
+| Winbond W29C040-90B | Flash EEPROM | 2 × 512 KB | 8 | PASS |
+| M27C2001-80XF1 | UV EPROM | 2 × 256 KB | 4 | PASS |
+
+### Konfigurácia JP1
+
+| Čip | JP1 | Aktívne prepínače SW1 |
+|---|---|---|
+| W29C040-90B | skratovaný | SW1-1, SW1-2, SW1-3 (8 bankov) |
+| M27C2001-80XF1 | otvorený | SW1-1, SW1-2 (4 banky, SW1-3 obídený) |
+
+### 3D krabica
+
+Krabica navrhnutá vo FreeCAD a vytlačená na 3D tlačiarni — fyzicky overená,  
+DPS sa správne zasúva a cartridge port Atari ST je prístupný.
 
 ---
 

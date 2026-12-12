@@ -63,6 +63,8 @@ Jazyk (42 mm) zodpovedá Atari ST cartridge port CB101494, piny J1 sú obojstran
 
 - Vložiť čipy U1/U2 do DIP-32 socketov so správnou orientáciou (zárez k zárezu na footprinte)
 - **U1 = nižší bajt** (D0–D7, /LDS); **U2 = vyšší bajt** (D8–D15, /UDS)
-- JP1 nechaj **OTVORENÝ** pri použití W29C040-90B (zapoj iba pre TC57H1000AD-85)
+- **JP1 (solder jumper):**
+  - W29C040-90B: JP1 **skratovať (zopnúť)** — prepojí SW1-3 na A18 čipu, umožňuje všetkých 8 bankov
+  - TC57H1000AD-85 / M27C2001-80XF1: JP1 nechaj **OTVORENÝ** — pin 1 (VPP) trvale na +5 V cez R3, SW1-3 je obídený
 - SW1 poloha 4 (NC) je nepoužívaná — nechaj otvorenú
 - Programovanie čipov: pozri `tools/README_en.md` alebo `tools/README.md`

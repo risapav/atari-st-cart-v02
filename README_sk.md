@@ -3,6 +3,11 @@
 **KiCad 10 projekt · Rev 1.2 · 2026-11-26 · risapav**  
 https://github.com/risapav/atari-st-cart-v02
 
+> **Stav projektu: Dokončený · Hardware overený · Archivovaný — ďalší vývoj sa neplánuje.**  
+> DPS vyrobená, osadená a otestovaná na reálnom Atari ST (Rev 1.2).  
+> Testované čipy: W29C040-90B (primárny), M27C2001-80XF1 (alternatívny).  
+> 3D tlačená krabica navrhnutá vo FreeCAD — súbory v `box/`.
+
 ROM cartridge PCB (len na čítanie) pre rodinu Atari ST/STE/Mega.  
 Dva Flash EEPROM Winbond W29C040-90B pracujú paralelne a zabezpečujú plnú 16-bitovú dátovú zbernicu.  
 4-polohový DIP prepínač (polohy 1–3 aktívne, poloha 4 NC) vyberá jeden z 8 bankov po 128 KB, čo dáva až **1 MB** bankovej ROM pamäte.
@@ -91,17 +96,33 @@ Každý čip obsahuje 64 KB na bank (0x10000 bajtov); kombinovaný 16-bitový ob
 | R5 | 10 kΩ | 0805 SMD | C100047 | pull-up pre /WE (ROM_~{WE}) |
 | C1, C2 | 100 nF | 0805 SMD | C83055 | blokovací kondenzátor, jeden na čip |
 | C3 | 22 µF | THT radiálny D5 mm P2 mm | C43845 | blokovací bulk kondenzátor |
-| JP1 | SolderJumper_2_Open | SMD 2-pad | — | prepoj pre konfiguráciu bank-select; nechaj OTVORENÝ pri použití TC57H1000AD |
+| JP1 | SolderJumper_2_Open | SMD 2-pad | — | bank-select pre A18/VPP pin: **skratovať** pre W29C040-90B (prepojí SW1-3 → A18, umožní všetkých 8 bankov); nechaj OTVORENÝ pre TC57H1000AD / M27C2001 (pin 1 trvale na +5 V cez R3) |
 
 ### Alternatívny čip: TC57H1000AD-85
 
 TC57H1000AD-85 (Toshiba 1 M × 8 SRAM) možno použiť namiesto W29C040 s týmito úpravami:
 
-| Poloha SW1 | Nastavenie | Dôvod |
+| Nastavenie | Hodnota | Dôvod |
 |---|---|---|
-| SW1-3 (A18 / VPP) | **otvorený** | VPP musí byť +5 V; pull-up R3 to zabezpečuje |
+| JP1 | **otvorený** | pin 1 = VPP — musí byť +5 V; pull-up R3 to zabezpečuje; SW1-3 je obídený |
+| SW1-3 | n/a | obídený otvoreným JP1 |
 | SW1-2 (A17 / pin 30) | ignorovať | pin 30 je NC na TC57H1000 |
+| SW1-1 (A16) | podľa potreby | aktívny výber banku (spolu 2 banky) |
+
+### Alternatívny čip: M27C2001-80XF1 ✓ overené na HW
+
+M27C2001-80XF1 (STMicroelectronics 256 K × 8 UV EPROM, DIP-32, 80 ns) pasuje do rovnakého socketu a bol overený v prevádzke na reálnom Atari ST.
+
+| Nastavenie | Hodnota | Dôvod |
+|---|---|---|
+| JP1 | **otvorený** | pin 1 = VPP — musí byť +5 V; pull-up R3 to zabezpečuje; SW1-3 je obídený |
+| SW1-3 | n/a | obídený otvoreným JP1 |
+| SW1-2 (A17 / pin 30) | podľa potreby | aktívny výber banku |
 | SW1-1 (A16) | podľa potreby | aktívny výber banku |
+
+Dostupné banky: **4** (SW1-1 = A16, SW1-2 = A17). Kombinovaná kapacita: 512 KB (2 × 256 KB).  
+Čipy sa programujú **mimo obvodu** EPROM programátorom nastaveným na `M27C2001` alebo `27C2001`.  
+VPP (12,5 V) počas programovania dodáva programátor — nie doska.
 
 ---
 
@@ -129,7 +150,13 @@ cart_v02/
 ├── cart_v02.kicad_sch      — schéma
 ├── cart_v02.kicad_pcb      — layout DPS
 ├── my-libs/                — projektové knižnice symbolov a footprintov
-├── production/             — výrobné výstupy (rev 1.1)
+├── box/                    — 3D tlačená krabica
+│   ├── card_box.FCStd      — zdrojový model FreeCAD
+│   ├── card_box.3mf        — 3MF model (zostava)
+│   ├── card_box-Body.3mf   — 3MF model (telo)
+│   ├── card_box-Body_sliced.3mf  — naslicovaný 3MF pripravený na tlač
+│   └── card_box-Body_sliced.gcode — G-code pre priamu nahrávku do tlačiarne
+├── production/             — výrobné výstupy (rev 1.2)
 │   ├── Atari_ST_ROM_Cartridge_v2__2_W29C040-90B_16-bit_1.2.zip
 │   ├── bom.csv
 │   ├── designators.csv
@@ -153,7 +180,7 @@ cart_v02/
     ├── cartridge_model.py  — hardvérový model zbernice cartridge
     ├── generate_test_roms.py
     ├── run_tests.py        — 73 testov: dekódovanie adries, prepínanie bankov, CE logika
-    └── TESTING.md          — metodológia testov a výsledky
+    └── TESTING.md          — metodológia testov a výsledky (simulácia + hardware)
 ```
 
 ### Závislosť od knižníc KiCad
@@ -207,12 +234,28 @@ Manuálny postup (bez skriptov):
 2. Pre bankovaný obraz umiestni každý bank na offset `bank × 0x10000` v každom chip súbore.
 3. Naprogramuj každý chip súbor do príslušného čipu pomocou programátora kompatibilného s W29C040.
 4. Vlož čipy so správnou orientáciou (pin 1 pri zárezu).
-5. Nastav SW1 na požadovaný bank.
+5. Spoj **JP1** (solder jumper) — prepojí SW1-3 na A18 čipu, vyžaduje sa pre všetkých 8 bankov.
+6. Nastav SW1 na požadovaný bank.
 
 > W29C040-90B podporuje in-system Software Data Protection (SDP).  
 > Deaktivuj SDP pred programovaním, ak to tvoj programátor vyžaduje.
 
 Pozri `tools/README.md` (SK) alebo `tools/README_en.md` (EN) pre plnú dokumentáciu vrátane podpory TC57H1000AD-85.
+
+---
+
+## 3D Krabica
+
+Ochranná krabica pre osadený cartridge je dostupná v adresári `box/`.  
+Krabica bola navrhnutá vo FreeCAD a vytlačená na 3D tlačiarni.
+
+| Súbor | Popis |
+|---|---|
+| `box/card_box.FCStd` | Zdrojový model FreeCAD |
+| `box/card_box.3mf` | 3MF model (zostava) |
+| `box/card_box-Body.3mf` | 3MF model (len telo) |
+| `box/card_box-Body_sliced.3mf` | Naslicovaný 3MF pripravený na tlač |
+| `box/card_box-Body_sliced.gcode` | G-code pre priamu nahrávku do tlačiarne |
 
 ---
 

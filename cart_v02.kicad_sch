@@ -4912,7 +4912,7 @@
 		)
 		(uuid "12345678-abcd-4000-8000-00000000057d")
 	)
-	(text "Note: JP1 prepoj musí byť rozpojený pri trvalom používaní pamatí TC57H1000AD\n"
+	(text "Note: JP1 prepoj musí byť rozpojený pri trvalom používaní pamatí TC57H1000AD a M27c2001\n"
 		(exclude_from_sim no)
 		(at 359.41 111.76 0)
 		(effects

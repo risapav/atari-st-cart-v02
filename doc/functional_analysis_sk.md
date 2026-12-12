@@ -1,7 +1,8 @@
 # Funkčná analýza — Atari ST ROM Cartridge v2
 
-**Projekt:** cart_v02 · Rev 1.1 · 2026-11-08 · risapav  
-**Dátum analýzy:** 2026-11-21 (aktualizácia: rozpoznávanie cartridge TOS, formáty ROM obrazov)
+**Projekt:** cart_v02 · Rev 1.2 · 2026-11-26 · risapav  
+**Dátum analýzy:** 2026-11-21 (aktualizácia: rozpoznávanie cartridge TOS, formáty ROM obrazov)  
+**HW overenie:** 2026-12-12 — testované na reálnom Atari ST (W29C040-90B, M27C2001-80XF1)
 
 ---
 

@@ -3,6 +3,11 @@
 **KiCad 10 project · Rev 1.2 · 2026-11-26 · risapav**  
 https://github.com/risapav/atari-st-cart-v02
 
+> **Project status: Complete · Hardware verified · Archived — no further development planned.**  
+> PCB manufactured, assembled and tested on a real Atari ST (Rev 1.2).  
+> Tested chips: W29C040-90B (primary), M27C2001-80XF1 (alternative).  
+> 3D-printed enclosure designed in FreeCAD — files in `box/`.
+
 A read-only ROM cartridge PCB for the Atari ST/STE/Mega family.  
 Two Winbond W29C040-90B Flash EEPROMs work in parallel to provide a full 16-bit data bus.  
 A 4-position DIP switch (positions 1–3 active, position 4 unconnected) selects one of 8 banks of 128 KB, giving up to **1 MB** of banked ROM storage.
@@ -91,17 +96,33 @@ Each chip holds 64 KB per bank (0x10000 bytes); the combined 16-bit content per 
 | R5 | 10 kΩ | 0805 SMD | C100047 | pull-up for /WE (ROM_~{WE}) |
 | C1, C2 | 100 nF | 0805 SMD | C83055 | decoupling, one per chip |
 | C3 | 22 µF | THT radial D5 mm P2 mm | C43845 | bulk decoupling |
-| JP1 | SolderJumper_2_Open | SMD 2-pad | — | bank-select tie-off; keep OPEN when using TC57H1000AD |
+| JP1 | SolderJumper_2_Open | SMD 2-pad | — | bank-select for A18/VPP pin: **bridge** for W29C040-90B (connects SW1-3 → A18, enables all 8 banks); keep OPEN for TC57H1000AD / M27C2001 (pin 1 held at +5 V via R3) |
 
 ### Alternative chip: TC57H1000AD-85
 
 The TC57H1000AD-85 (Toshiba 1 M × 8 SRAM) can be substituted with these adjustments:
 
-| SW1 position | Setting | Reason |
+| Setting | Value | Reason |
 |---|---|---|
-| SW1-3 (A18 / VPP) | **open** | VPP must be +5 V; R3 pull-up provides this |
+| JP1 | **open** | pin 1 = VPP — must be +5 V; R3 pull-up provides this. SW1-3 is bypassed. |
+| SW1-3 | n/a | bypassed by open JP1 |
 | SW1-2 (A17 / pin 30) | ignore | pin 30 is NC on TC57H1000 |
+| SW1-1 (A16) | as desired | active bank select (2 banks total) |
+
+### Alternative chip: M27C2001-80XF1 ✓ hardware tested
+
+The M27C2001-80XF1 (STMicroelectronics 256 K × 8 UV EPROM, DIP-32, 80 ns) fits the same socket and was verified working on a real Atari ST.
+
+| Setting | Value | Reason |
+|---|---|---|
+| JP1 | **open** | pin 1 = VPP — must be +5 V; R3 pull-up provides this. SW1-3 is bypassed. |
+| SW1-3 | n/a | bypassed by open JP1 |
+| SW1-2 (A17 / pin 30) | as desired | active bank select |
 | SW1-1 (A16) | as desired | active bank select |
+
+Available banks: **4** (SW1-1 = A16, SW1-2 = A17). Combined capacity: 512 KB (2 × 256 KB).  
+Chips are programmed **out-of-circuit** with a UV EPROM programmer set to `M27C2001` or `27C2001`.  
+VPP (12.5 V) during programming is supplied by the programmer — not by the board.
 
 ---
 
@@ -129,7 +150,13 @@ cart_v02/
 ├── cart_v02.kicad_sch      — schematic
 ├── cart_v02.kicad_pcb      — PCB layout
 ├── my-libs/                — project-local symbol and footprint libraries
-├── production/             — fabrication output (rev 1.1)
+├── box/                    — 3D-printed enclosure
+│   ├── card_box.FCStd      — FreeCAD source model
+│   ├── card_box.3mf        — 3MF model (assembly)
+│   ├── card_box-Body.3mf   — 3MF model (body)
+│   ├── card_box-Body_sliced.3mf  — sliced 3MF ready for printing
+│   └── card_box-Body_sliced.gcode — G-code for direct printer upload
+├── production/             — fabrication output (rev 1.2)
 │   ├── Atari_ST_ROM_Cartridge_v2__2_W29C040-90B_16-bit_1.2.zip
 │   ├── bom.csv
 │   ├── designators.csv
@@ -153,7 +180,7 @@ cart_v02/
     ├── cartridge_model.py  — hardware model of the cartridge bus
     ├── generate_test_roms.py
     ├── run_tests.py        — 73 tests: address decode, bank switch, CE logic
-    └── TESTING.md          — test methodology and results
+    └── TESTING.md          — test methodology and results (simulation + hardware)
 ```
 
 ### KiCad library dependency
@@ -206,12 +233,28 @@ Manual procedure (without scripts):
 2. For a banked image, place each bank at offset `bank × 0x10000` in each chip file.
 3. Program each chip file into the respective chip using any W29C040-compatible EEPROM programmer.
 4. Insert chips with correct orientation (pin 1 at the notch end).
-5. Set SW1 to the desired bank.
+5. Bridge **JP1** (solder jumper) — connects SW1-3 to chip A18, required for all 8 banks.
+6. Set SW1 to the desired bank.
 
 > The W29C040-90B supports in-system Software Data Protection (SDP).  
 > Disable SDP before programming if your programmer requires it.
 
 See `tools/README_en.md` (EN) or `tools/README.md` (SK) for full documentation including TC57H1000AD-85 support.
+
+---
+
+## 3D Enclosure
+
+A protective enclosure for the assembled cartridge is available in the `box/` directory.  
+The box was designed in FreeCAD and 3D-printed.
+
+| File | Description |
+|---|---|
+| `box/card_box.FCStd` | FreeCAD source model |
+| `box/card_box.3mf` | 3MF model (assembly) |
+| `box/card_box-Body.3mf` | 3MF model (body only) |
+| `box/card_box-Body_sliced.3mf` | Sliced 3MF ready for printing |
+| `box/card_box-Body_sliced.gcode` | G-code for direct printer upload |
 
 ---
 
