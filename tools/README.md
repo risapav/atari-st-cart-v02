@@ -46,6 +46,21 @@ Both chips (U1 + U2) are programmed **separately** (remove from socket).
 > - **SW1-2 is irrelevant** — pin 30 is NC (not connected).
 > - Only **2 banks** are available (only SW1-1 / A16 is an active bank select).
 
+### ST M27C2001-80XF1 (`--chip m27c2001`) ✓ hardware tested
+
+| Parameter | Value |
+|---|---|
+| Capacity per chip | 256 KB (8-bit), A0–A17 |
+| Number of banks | **4** (A16 via SW1-1, A17 via SW1-2) |
+| Combined image | 512 KB |
+| Bank size | 128 KB (combined) / 64 KB (per chip) |
+
+> **WARNING — M27C2001-80XF1:**
+> - **JP1 must remain OPEN** — pin 1 is `VPP` (+5 V via R3); SW1-3 is bypassed.
+> - **SW1-2 is active** — pin 30 is A17 (unlike TC57H1000); use it for bank selection.
+> - **4 banks** available (SW1-1 / A16 and SW1-2 / A17 are both active bank selects).
+> - Program **out of circuit** with a UV EPROM programmer set to `M27C2001` or `27C2001`.
+
 ---
 
 ## File formats
@@ -147,7 +162,7 @@ python3 rom_pack.py prg/ --pad 0x00
 | Parameter | Default | Description |
 |---|---|---|
 | `ROMs / directory` | (required) | Input ROM files or directory to scan |
-| `--chip` | `w29c040` | Chip type: `w29c040` or `tc57h1000` |
+| `--chip` | `w29c040` | Chip type: `w29c040`, `tc57h1000` or `m27c2001` |
 | `--out` | `out/` | Output directory |
 | `--pad` | `0xFF` | Fill byte for alignment padding |
 | `--save-combined` | — | Also save `combined.bin` |
@@ -158,7 +173,7 @@ python3 rom_pack.py prg/ --pad 0x00
 
 ```
 out/
-├── chip_u1_lo.bin           — full U2 image (512 KB for W29C040, 128 KB for TC57H1000)
+├── chip_u1_lo.bin           — full U2 image (512 KB for W29C040, 256 KB for M27C2001, 128 KB for TC57H1000)
 ├── chip_u2_hi.bin           — full U1 image
 ├── bank0_lo.bin             — 64 KB bank 0 for U2
 ├── bank0_hi.bin             — 64 KB bank 0 for U1
@@ -510,6 +525,24 @@ make info CHIP=tc57h1000 OUTDIR=build/
 # 5. SW1-3 must remain OPEN (VPP); SW1-1 selects bank 0 or 1
 ```
 
+### M27C2001 — 256 KB UV EPROM, 4 banks ✓ hardware tested
+
+```bash
+# 1. Prepare (max 512 KB, 4 banks)
+make pack PRGDIR=prg/ CHIP=m27c2001 OUTDIR=build/
+
+# 2. Validate
+make validate CHIP=m27c2001 VALDIR=build/
+
+# 3. Check bank map
+make info CHIP=m27c2001 OUTDIR=build/
+
+# 4. Program out-of-circuit with UV EPROM programmer (M27C2001 / 27C2001)
+#    U1 ← build/chip_u2_hi.bin  (256 KB, D8–D15 / high byte)
+#    U2 ← build/chip_u1_lo.bin  (256 KB, D0–D7 / low byte)
+# 5. JP1 must remain OPEN (VPP); SW1-1 and SW1-2 select bank 0–3
+```
+
 ---
 
 ## W29C040-90B programming notes
@@ -526,3 +559,13 @@ make info CHIP=tc57h1000 OUTDIR=build/
   Closing the switch pulls VPP to GND and may permanently damage the chip.
 - Programmed as a standard 128 KB SRAM or `TC57H1000`.
 - Content is lost when power is removed (this is SRAM, not flash).
+
+## M27C2001-80XF1 notes
+
+- **JP1 must remain OPEN** — pin 1 is `VPP`, pull-up R3 provides +5 V. SW1-3 is bypassed.
+- **SW1-2 is active** — pin 30 is A17 (unlike TC57H1000 where pin 30 is NC).
+  SW1-1 (A16) and SW1-2 (A17) together select one of 4 banks.
+- Programmed **out of circuit** with a UV EPROM programmer set to `M27C2001` or `27C2001`.
+- VPP (+12.5 V during programming) is supplied by the programmer — not by the board.
+- Erased (blank) byte state = `0xFF`.
+- Hardware verified on a real Atari ST (Rev 1.2, 2026-12-12). ✓

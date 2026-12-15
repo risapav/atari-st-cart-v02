@@ -46,6 +46,21 @@ Oba čipy (U1 + U2) sa programujú **oddelene** (vybrať zo socketu).
 > - **SW1-2 je irelevantný** — pin 30 je NC (not connected).
 > - Dostupné sú **len 2 banky** (iba SW1-1 / A16 je aktívny bank select).
 
+### ST M27C2001-80XF1 (`--chip m27c2001`) ✓ overené na HW
+
+| Parameter | Hodnota |
+|---|---|
+| Kapacita na čip | 256 KB (8-bit), A0–A17 |
+| Počet bankov | **4** (A16 cez SW1-1, A17 cez SW1-2) |
+| Kombinovaný obraz | 512 KB |
+| Bank veľkosť | 128 KB (kombinovaný) / 64 KB (na čip) |
+
+> **POZOR — M27C2001-80XF1:**
+> - **JP1 musí ostať OPEN** — pin 1 je `VPP` (+5 V cez R3); SW1-3 je obídený.
+> - **SW1-2 je aktívny** — pin 30 je A17 (na rozdiel od TC57H1000); použiť pre výber banku.
+> - Dostupné sú **4 banky** (SW1-1 / A16 aj SW1-2 / A17 sú aktívne bank selecty).
+> - Programovať **mimo obvodu** EPROM programátorom nastaveným na `M27C2001` alebo `27C2001`.
+
 ---
 
 ## Formát súborov
@@ -146,7 +161,7 @@ python3 rom_pack.py prg/ --pad 0x00
 | Parameter | Default | Popis |
 |---|---|---|
 | `ROMs / adresár` | (povinné) | Vstupné ROM súbory alebo adresár na skenovanie |
-| `--chip` | `w29c040` | Typ čipu: `w29c040` alebo `tc57h1000` |
+| `--chip` | `w29c040` | Typ čipu: `w29c040`, `tc57h1000` alebo `m27c2001` |
 | `--out` | `out/` | Výstupný adresár |
 | `--pad` | `0xFF` | Výplňový bajt pre zarovnanie |
 | `--save-combined` | — | Uložiť aj `combined.bin` |
@@ -157,7 +172,7 @@ python3 rom_pack.py prg/ --pad 0x00
 
 ```
 out/
-├── chip_u1_lo.bin           — plný obraz U2 (512 KB pre W29C040, 128 KB pre TC57H1000)
+├── chip_u1_lo.bin           — plný obraz U2 (512 KB pre W29C040, 256 KB pre M27C2001, 128 KB pre TC57H1000)
 ├── chip_u2_hi.bin           — plný obraz U1
 ├── bank0_lo.bin             — 64 KB bank 0 pre U2
 ├── bank0_hi.bin             — 64 KB bank 0 pre U1
@@ -509,6 +524,24 @@ make info CHIP=tc57h1000 OUTDIR=build/
 # 5. SW1-3 musí ostať OPEN (VPP); SW1-1 vyberá bank 0 alebo 1
 ```
 
+### M27C2001 — 256 KB UV EPROM, 4 banky ✓ overené na HW
+
+```bash
+# 1. Príprava (max 512 KB, 4 banky)
+make pack PRGDIR=prg/ CHIP=m27c2001 OUTDIR=build/
+
+# 2. Validácia
+make validate CHIP=m27c2001 VALDIR=build/
+
+# 3. Kontrola mapy bankov
+make info CHIP=m27c2001 OUTDIR=build/
+
+# 4. Programovanie mimo obvodu (EPROM programátor, M27C2001 / 27C2001)
+#    U1 ← build/chip_u2_hi.bin  (256 KB, D8–D15 / horný bajt)
+#    U2 ← build/chip_u1_lo.bin  (256 KB, D0–D7 / dolný bajt)
+# 5. JP1 musí ostať OPEN (VPP); SW1-1 a SW1-2 vyberajú bank 0–3
+```
+
 ---
 
 ## Poznámky k programovaniu W29C040-90B
@@ -525,3 +558,13 @@ make info CHIP=tc57h1000 OUTDIR=build/
   Zatvorenie prepne VPP na GND a môže trvalo poškodiť čip.
 - Programuje sa ako štandardná 128 KB SRAM alebo `TC57H1000`.
 - Obsah sa stratí po výpadku napájania (je to SRAM, nie flash).
+
+## Poznámky k M27C2001-80XF1
+
+- **JP1 musí ostať OPEN** — pin 1 je `VPP`, pull-up R3 zabezpečuje +5 V. SW1-3 je obídený.
+- **SW1-2 je aktívny** — pin 30 je A17 (na rozdiel od TC57H1000, kde je pin 30 NC).
+  SW1-1 (A16) a SW1-2 (A17) spolu vyberajú jeden zo 4 bankov.
+- Programuje sa **mimo obvodu** EPROM programátorom nastaveným na `M27C2001` alebo `27C2001`.
+- VPP (+12,5 V počas programovania) dodáva programátor — nie doska.
+- Mazaný (erase) stav bajtu = `0xFF`.
+- Overené na reálnom Atari ST (Rev 1.2, 2026-12-12). ✓
