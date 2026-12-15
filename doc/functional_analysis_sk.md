@@ -238,6 +238,36 @@ Celkovo dostupné: 2 × 64 KB = **128 KB** na čip, **256 KB** kombinovaných.
 
 ---
 
+## Mapa pamäte — 2× M27C2001-80XF1 (alternatíva)
+
+ST Microelectronics M27C2001-80XF1 je 2 Mbit (256 K × 8) UV EPROM, DIP-32:
+
+| Pin | W29C040-90B | M27C2001-80XF1 | Požiadavka |
+|---|---|---|---|
+| 1 | A18 | VPP | **JP1 musí ostať OPEN** (VPP = +5 V cez R3, SW1-3 obídený) |
+| 2–29, 32 | A0–A16, D0–D7, /CE, /OE, GND, VCC | identické | — |
+| 30 | A17 | A17 | SW1-2 aktívny → 4 banky |
+| 31 | /WE | /PGM | zostáva +5 V cez R5 ✓ |
+
+**JP1 musí ostať OPEN pri použití M27C2001.** Zatvorenie JP1 by umožnilo SW1-3 stiahnuť VPP (pin 1) na GND a môže čip trvalo poškodiť.
+
+Na rozdiel od TC57H1000, M27C2001 má pin 30 = A17 — SW1-2 je preto plne funkčný a umožňuje výber zo 4 bankov.
+
+### Mapa bankov (M27C2001-80XF1)
+
+M27C2001 má A0–A17 (18 adresových bitov = 256 K pozícií = 256 KB). SW1-1 (→ A16) a SW1-2 (→ A17) sú aktívne bank selecty.
+
+| SW1-3 | SW1-2 (A17) | SW1-1 (A16) | Bank | Offset v čipe |
+|---|---|---|---|---|
+| **1 (OPEN)** | 0 (zatvorené) | 0 (zatvorené) | 0 | `0x000000`–`0x00FFFF` |
+| **1 (OPEN)** | 0 (zatvorené) | 1 (otvorené)  | 1 | `0x010000`–`0x01FFFF` |
+| **1 (OPEN)** | 1 (otvorené)  | 0 (zatvorené) | 2 | `0x020000`–`0x02FFFF` |
+| **1 (OPEN)** | 1 (otvorené)  | 1 (otvorené)  | 3 | `0x030000`–`0x03FFFF` |
+
+Celkovo dostupné: 4 × 64 KB = **256 KB** na čip, **512 KB** kombinovaných. Overené na reálnom HW (2026-12-12). ✓
+
+---
+
 ## Rozpoznávanie cartridge ROM systémom TOS
 
 TOS skenuje adresu `$FA0000` pri každom studenom aj teplom štarte a hľadá špecifické magické hodnoty. Cartridge hardvér sprístupňuje tento obsah cez logiku povolenia čipu /ROM3 + /ROM4 popísanú vyššie.
