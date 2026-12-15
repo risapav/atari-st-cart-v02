@@ -28,14 +28,30 @@ CHIPS: dict[str, dict] = {
             "Dostupné sú len 2 banky (iba SW1-1 / A16 je aktívny bank select).",
         ],
     },
+    "m27c2001": {
+        "name":          "ST M27C2001-80XF1",
+        "chip_size":     256 * 1024,   # 256 KB na čip (8-bit), A0–A17
+        "num_banks":     4,            # A16 (SW1-1) + A17 (SW1-2) aktívne; A18→VPP (JP1 OPEN)
+        "bank_per_chip": 64 * 1024,
+        "bank_combined": 128 * 1024,
+        "erase_byte":    0xFF,
+        "notes": [
+            "JP1 musí ostať OPEN — pin 1 je VPP (+5 V cez R3); SW1-3 je obídený.",
+            "SW1-2 je aktívny — pin 30 je A17 (na rozdiel od TC57H1000).",
+            "Dostupné sú 4 banky (SW1-1 / A16 + SW1-2 / A17 sú aktívne bank selecty).",
+        ],
+    },
 }
 
 CHIP_ALIASES: dict[str, str] = {
-    "w29c040-90b":    "w29c040",
-    "winbond":        "w29c040",
-    "tc57h1000ad":    "tc57h1000",
-    "tc57h1000ad-85": "tc57h1000",
-    "toshiba":        "tc57h1000",
+    "w29c040-90b":      "w29c040",
+    "winbond":          "w29c040",
+    "tc57h1000ad":      "tc57h1000",
+    "tc57h1000ad-85":   "tc57h1000",
+    "toshiba":          "tc57h1000",
+    "m27c2001-80":      "m27c2001",
+    "m27c2001-80xf1":   "m27c2001",
+    "st":               "m27c2001",
 }
 
 
