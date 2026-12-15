@@ -238,6 +238,36 @@ Total accessible: 2 × 64 KB = **128 KB** per chip, **256 KB** combined.
 
 ---
 
+## Memory Map — 2× M27C2001-80XF1 (alternative)
+
+The ST Microelectronics M27C2001-80XF1 is a 2 Mbit (256 K × 8) UV EPROM, DIP-32:
+
+| Pin | W29C040-90B | M27C2001-80XF1 | Required setting |
+|---|---|---|---|
+| 1 | A18 | VPP | **JP1 must be OPEN** (VPP = +5 V via R3, SW1-3 bypassed) |
+| 2–29, 32 | A0–A16, D0–D7, /CE, /OE, GND, VCC | identical | — |
+| 30 | A17 | A17 | SW1-2 active → 4 banks |
+| 31 | /WE | /PGM | stays +5 V via R5 ✓ |
+
+**JP1 must remain OPEN with M27C2001.** Closing JP1 would allow SW1-3 to pull VPP (pin 1) to GND and may permanently damage the chip.
+
+Unlike TC57H1000, M27C2001 has pin 30 = A17 — SW1-2 is therefore fully functional and enables 4-bank selection.
+
+### Bank map (M27C2001-80XF1)
+
+The M27C2001 has A0–A17 (18 address bits = 256 K locations = 256 KB). Both SW1-1 (→ A16) and SW1-2 (→ A17) are active bank selects.
+
+| SW1-3 | SW1-2 (A17) | SW1-1 (A16) | Bank | Chip byte offset |
+|---|---|---|---|---|
+| **1 (OPEN)** | 0 (closed) | 0 (closed) | 0 | `0x000000`–`0x00FFFF` |
+| **1 (OPEN)** | 0 (closed) | 1 (open)   | 1 | `0x010000`–`0x01FFFF` |
+| **1 (OPEN)** | 1 (open)   | 0 (closed) | 2 | `0x020000`–`0x02FFFF` |
+| **1 (OPEN)** | 1 (open)   | 1 (open)   | 3 | `0x030000`–`0x03FFFF` |
+
+Total accessible: 4 × 64 KB = **256 KB** per chip, **512 KB** combined. Verified on real hardware (2026-12-12). ✓
+
+---
+
 ## TOS Cartridge ROM Recognition
 
 TOS scans address `$FA0000` at every cold and warm reset and looks for specific magic values.
