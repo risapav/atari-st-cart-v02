@@ -4742,7 +4742,7 @@
 		)
 		(uuid "026e46ab-7983-48bf-80f5-9fbd4910be6a")
 	)
-	(text "M27C2001-80    VPP → +5V         NC (nepodstatné) /PGM → +5V (priamo) 512KB / 4 banky x 128KB"
+	(text "M27C2001-80    VPP → +5V         A17 → DIP SW2  /PGM → +5V (priamo) 512KB / 4 banky x 128KB"
 		(exclude_from_sim no)
 		(at 346.71 38.1 0)
 		(effects
@@ -4802,7 +4802,7 @@
 		)
 		(uuid "12345678-abcd-4000-8000-0000000004e2")
 	)
-	(text "Pre M27C2001, TC57H1000: SW3 musí byť otvorený (VPP=+5V cez R3, alebo otvoriť JP1 prepínač). SW2 ignorovať (pin 30=NC). Aktívna banka: SW1."
+	(text "Pre TC57H1000: JP1 otvorený, SW3 obídený (pin 1=VPP), SW2 ignorovať (pin 30=NC). Aktívna: SW1-1 (2 banky).\nPre M27C2001: JP1 otvorený, SW3 obídený (pin 1=VPP), SW2 aktívny (pin 30=A17). Aktívne: SW1-1, SW1-2 (4 banky)."
 		(exclude_from_sim no)
 		(at 346.71 49.37 0)
 		(effects
