@@ -91,7 +91,7 @@ Každý čip obsahuje 64 KB na bank (0x10000 bajtov); kombinovaný 16-bitový ob
 | D1, D2 | BAT42 | SOD-123 SMD | C134396 | wired-AND pre /CE |
 | R1 | 10 kΩ | 0805 SMD | C100047 | pull-up pre čip A16 |
 | R2 | 10 kΩ | 0805 SMD | C100047 | pull-up pre čip A17 |
-| R3 | 10 kΩ | 0805 SMD | C100047 | pull-up pre čip A18 (aj VPP pre TC57H1000) |
+| R3 | 10 kΩ | 0805 SMD | C100047 | pull-up pre čip A18 (aj VPP pre TC57H1000 / M27C2001) |
 | R4 | 4,7 kΩ | 0805 SMD | C60816 | pull-up na uzle wired-AND /CE |
 | R5 | 10 kΩ | 0805 SMD | C100047 | pull-up pre /WE (ROM_~{WE}) |
 | C1, C2 | 100 nF | 0805 SMD | C83055 | blokovací kondenzátor, jeden na čip |
@@ -164,7 +164,7 @@ cart_v02/
 │   ├── positions.csv
 │   └── JLCPCB_ORDER.md     — parametre a postup objednania na JLCPCB
 ├── tools/                  — Python skripty na prípravu ROM obrazov
-│   ├── chips.py            — definície čipov (W29C040, TC57H1000)
+│   ├── chips.py            — definície čipov (W29C040, TC57H1000, M27C2001)
 │   ├── rom_pack.py         — zabaľ adresár alebo zoznam súborov → chip súbory (auto-strip STC)
 │   ├── rom_split.py        — rozdeľ kombinovaný 16-bit obraz → LO + HI
 │   ├── rom_info.py         — zobraz mapu bankov a štatistiky čipov
@@ -240,7 +240,7 @@ Manuálny postup (bez skriptov):
 > W29C040-90B podporuje in-system Software Data Protection (SDP).  
 > Deaktivuj SDP pred programovaním, ak to tvoj programátor vyžaduje.
 
-Pozri `tools/README.md` (SK) alebo `tools/README_en.md` (EN) pre plnú dokumentáciu vrátane podpory TC57H1000AD-85.
+Pozri `tools/README.md` (SK) alebo `tools/README_en.md` (EN) pre plnú dokumentáciu vrátane podpory TC57H1000AD-85 a M27C2001-80XF1.
 
 ---
 

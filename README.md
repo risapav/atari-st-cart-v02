@@ -91,7 +91,7 @@ Each chip holds 64 KB per bank (0x10000 bytes); the combined 16-bit content per 
 | D1, D2 | BAT42 | SOD-123 SMD | C134396 | wired-AND for /CE |
 | R1 | 10 kΩ | 0805 SMD | C100047 | pull-up for chip A16 |
 | R2 | 10 kΩ | 0805 SMD | C100047 | pull-up for chip A17 |
-| R3 | 10 kΩ | 0805 SMD | C100047 | pull-up for chip A18 (also VPP for TC57H1000) |
+| R3 | 10 kΩ | 0805 SMD | C100047 | pull-up for chip A18 (also VPP for TC57H1000 / M27C2001) |
 | R4 | 4.7 kΩ | 0805 SMD | C60816 | pull-up on /CE wired-AND node |
 | R5 | 10 kΩ | 0805 SMD | C100047 | pull-up for /WE (ROM_~{WE}) |
 | C1, C2 | 100 nF | 0805 SMD | C83055 | decoupling, one per chip |
@@ -164,7 +164,7 @@ cart_v02/
 │   ├── positions.csv
 │   └── JLCPCB_ORDER.md     — JLCPCB order parameters and procedure
 ├── tools/                  — Python scripts for ROM image preparation
-│   ├── chips.py            — chip definitions (W29C040, TC57H1000)
+│   ├── chips.py            — chip definitions (W29C040, TC57H1000, M27C2001)
 │   ├── rom_pack.py         — pack directory or file list → chip files (STC auto-strip)
 │   ├── rom_split.py        — split combined 16-bit image → LO + HI
 │   ├── rom_info.py         — display bank map and chip statistics
@@ -239,7 +239,7 @@ Manual procedure (without scripts):
 > The W29C040-90B supports in-system Software Data Protection (SDP).  
 > Disable SDP before programming if your programmer requires it.
 
-See `tools/README_en.md` (EN) or `tools/README.md` (SK) for full documentation including TC57H1000AD-85 support.
+See `tools/README_en.md` (EN) or `tools/README.md` (SK) for full documentation including TC57H1000AD-85 and M27C2001-80XF1 support.
 
 ---
 
